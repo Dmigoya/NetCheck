@@ -110,7 +110,8 @@ open build/NetCheck.app
 Install the app in `/Applications` before turning on *Open at login*, so the
 login item points at a stable location.
 
-Run the tests with `swift test`.
+Run the tests with `swift test`. GitHub Actions runs them on every pull
+request; changes reach `main` only through a pull request.
 
 To ship the tool with other default addresses, edit `SettingsDefault` in
 `Sources/NetCheck/AppSettings.swift`.
