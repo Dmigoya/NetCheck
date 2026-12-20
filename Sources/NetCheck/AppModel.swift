@@ -73,6 +73,8 @@ final class AppModel: ObservableObject {
 
     var portalURL: URL? { settings.portalURL }
 
+    var retryMinutes: Int { settings.retryMinutes }
+
     /// What each address answered in the last check, ready to show.
     var detailLines: [String] {
         lastReport.map(CheckDetails.lines(for:)) ?? []

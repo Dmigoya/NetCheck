@@ -1,8 +1,12 @@
-import Foundation
+import AppKit
 import NetCheckCore
 
 @main
 enum Launcher {
+    /// `NSApplication` keeps only a weak reference to its delegate.
+    @MainActor private static let appDelegate = AppDelegate()
+
+    @MainActor
     static func main() {
         // `NetCheck --check` runs one check in the terminal and exits.
         // Handy for diagnosing what each address answers.
@@ -13,7 +17,12 @@ enum Launcher {
             }
             dispatchMain()
         }
-        NetCheckApp.main()
+
+        // A menu bar app: no Dock icon, no main window.
+        let application = NSApplication.shared
+        application.delegate = appDelegate
+        application.setActivationPolicy(.accessory)
+        application.run()
     }
 
     private static func runSingleCheck() async -> Int32 {
