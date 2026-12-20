@@ -1,0 +1,58 @@
+/* Status */
+"Checking…" = "Comprobando…";
+"Add an address in Settings" = "Agrega una dirección en Ajustes";
+"Not checked yet" = "Sin comprobar todavía";
+"Connected" = "Conectado";
+"Portal available — sign in" = "Portal disponible: inicia sesión";
+"Offline (VPN active)" = "Sin conexión (VPN activa)";
+"Offline" = "Sin conexión";
+
+/* Menu */
+"Last check: %@" = "Última comprobación: %@";
+"The VPN may be hiding the portal" = "La VPN puede estar ocultando el portal";
+"Check now" = "Comprobar ahora";
+"Retry every %lld min" = "Reintentar cada %lld min";
+"Next check at %@" = "Próxima comprobación a las %@";
+"Open portal page" = "Abrir la página del portal";
+"Settings…" = "Ajustes…";
+"Quit NetCheck" = "Salir de NetCheck";
+
+/* Details of the last check */
+"Details" = "Detalles";
+"Internet: %@" = "Internet: %@";
+"Portal: %@" = "Portal: %@";
+"VPN: active" = "VPN: activa";
+"VPN: not active" = "VPN: no activa";
+"no address set" = "sin dirección configurada";
+"not needed, internet answered" = "no hizo falta, internet respondió";
+"second attempt" = "segundo intento";
+"answered, certificate rejected" = "respondió, certificado rechazado";
+"no response (%@)" = "sin respuesta (%@)";
+
+/* Notifications */
+"Connected to the internet" = "Conectado a internet";
+"Automatic retry has been turned off." = "El reintento automático se desactivó.";
+"Portal available" = "Portal disponible";
+"Sign in to the portal to get online. Automatic retry has been turned off." = "Inicia sesión en el portal para tener internet. El reintento automático se desactivó.";
+"Sign in to the portal to get online." = "Inicia sesión en el portal para tener internet.";
+"No internet connection" = "Sin conexión a internet";
+"Neither address responded. The VPN is active and may be hiding the portal." = "Ninguna dirección respondió. La VPN está activa y puede estar ocultando el portal.";
+"Neither address responded." = "Ninguna dirección respondió.";
+"Turn on automatic retry" = "Activar reintento automático";
+
+/* Settings */
+"NetCheck Settings" = "Ajustes de NetCheck";
+"Addresses" = "Direcciones";
+"Portal address" = "Dirección del portal";
+"Internet address" = "Dirección de internet";
+"Enter a valid http or https address, or leave it empty." = "Escribe una dirección http o https válida, o déjala vacía.";
+"A response from the portal address means you can sign in. A response from the internet address means you are already online." = "Si responde la dirección del portal, puedes iniciar sesión. Si responde la dirección de internet, ya estás conectado.";
+"Automatic retry" = "Reintento automático";
+"Check every" = "Comprobar cada";
+"Custom" = "Personalizado";
+"Minutes" = "Minutos";
+"Enter a number of minutes from 1 to 1440." = "Escribe un número de minutos entre 1 y 1440.";
+"Turn it on from the menu while you are offline. It turns itself off as soon as either address responds." = "Actívalo desde el menú mientras estás sin conexión. Se desactiva solo en cuanto responde cualquiera de las dos direcciones.";
+"General" = "General";
+"Open at login" = "Abrir al iniciar sesión";
+"Could not change the login item: %@" = "No se pudo cambiar el arranque automático: %@";

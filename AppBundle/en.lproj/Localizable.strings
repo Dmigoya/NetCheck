@@ -1,0 +1,3 @@
+/* English is the development language: every key is already the English text,
+   so nothing needs to be listed here. Add a new <language>.lproj folder with a
+   translated copy of es.lproj/Localizable.strings to support another language. */
