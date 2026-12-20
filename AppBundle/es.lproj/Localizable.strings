@@ -16,6 +16,7 @@
 "Open portal page" = "Abrir la página del portal";
 "Settings…" = "Ajustes…";
 "Quit NetCheck" = "Salir de NetCheck";
+"Click for the menu, right-click to check now" = "Clic para el menú, clic derecho para comprobar ahora";
 
 /* Details of the last check */
 "Details" = "Detalles";
@@ -45,6 +46,7 @@
 "Addresses" = "Direcciones";
 "Portal address" = "Dirección del portal";
 "Internet address" = "Dirección de internet";
+"Restore the default address" = "Restablecer la dirección por defecto";
 "Enter a valid http or https address, or leave it empty." = "Escribe una dirección http o https válida, o déjala vacía.";
 "A response from the portal address means you can sign in. A response from the internet address means you are already online." = "Si responde la dirección del portal, puedes iniciar sesión. Si responde la dirección de internet, ya estás conectado.";
 "Automatic retry" = "Reintento automático";

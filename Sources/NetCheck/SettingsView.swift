@@ -61,8 +61,18 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
-                TextField("Portal address", text: $portalAddress, prompt: Text(verbatim: "https://portal.example.com"))
-                TextField("Internet address", text: $internetAddress, prompt: Text(verbatim: "https://www.google.com/generate_204"))
+                AddressRow(
+                    title: "Portal address",
+                    placeholder: "https://portal.example.com",
+                    defaultValue: SettingsDefault.portalAddress,
+                    text: $portalAddress
+                )
+                AddressRow(
+                    title: "Internet address",
+                    placeholder: "https://www.google.com/generate_204",
+                    defaultValue: SettingsDefault.internetAddress,
+                    text: $internetAddress
+                )
                 if hasInvalidAddress {
                     Text("Enter a valid http or https address, or leave it empty.")
                         .font(.callout)
@@ -134,6 +144,33 @@ private enum IntervalChoice: Hashable {
     case custom
 }
 
+/// An address field with a button that puts the default address back.
+private struct AddressRow: View {
+    let title: LocalizedStringKey
+    let placeholder: String
+    let defaultValue: String
+    @Binding var text: String
+
+    var body: some View {
+        LabeledContent(title) {
+            HStack(spacing: 6) {
+                TextField(title, text: $text, prompt: Text(verbatim: placeholder))
+                    .labelsHidden()
+                    .multilineTextAlignment(.trailing)
+                Button {
+                    text = defaultValue
+                } label: {
+                    Image(systemName: "arrow.counterclockwise")
+                }
+                .buttonStyle(.borderless)
+                .disabled(text == defaultValue)
+                .help("Restore the default address")
+                .accessibilityLabel("Restore the default address")
+            }
+        }
+    }
+}
+
 /// Explanatory text under a form section. Form footers do not wrap reliably on
 /// their own (depending on the macOS form style they get cut to one line or
 /// right-aligned), so wrapping and alignment are spelled out here.
@@ -162,17 +199,36 @@ final class SettingsWindowController {
     private var window: NSWindow?
 
     func show() {
-        if window == nil {
-            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView()))
-            window.title = String(localized: "NetCheck Settings")
-            window.styleMask = [.titled, .closable]
-            window.isReleasedWhenClosed = false
-            window.center()
-            self.window = window
-        }
+        let window = self.window ?? Self.makeWindow()
+        self.window = window
+        let wasAlreadyOpen = window.isVisible
+
         installEditingShortcutsIfNeeded()
         NSApp.activate(ignoringOtherApps: true)
-        window?.makeKeyAndOrderFront(nil)
+        window.makeKeyAndOrderFront(nil)
+        if !wasAlreadyOpen {
+            Self.clearFocus(in: window)
+        }
+    }
+
+    static func makeWindow() -> NSWindow {
+        let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView()))
+        window.title = String(localized: "NetCheck Settings")
+        window.styleMask = [.titled, .closable]
+        window.isReleasedWhenClosed = false
+        window.center()
+        return window
+    }
+
+    /// A window hands the keyboard to its first text field as soon as it opens,
+    /// with the whole address selected: one stray keystroke would replace it.
+    /// Opening with nothing focused avoids that; Tab or a click still reaches the fields.
+    static func clearFocus(in window: NSWindow) {
+        window.makeFirstResponder(nil)
+        // SwiftUI may assign the focus one run loop pass after the window appears.
+        DispatchQueue.main.async {
+            window.makeFirstResponder(nil)
+        }
     }
 
     /// Text fields only get Cut/Copy/Paste/Undo shortcuts when the app has a main

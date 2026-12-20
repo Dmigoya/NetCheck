@@ -38,8 +38,9 @@ or later.
 
 ## How it behaves
 
-- **Nothing runs in the background.** A check happens only when you choose
-  *Check now* from the menu.
+- **Right-click the menu bar icon to check at once.** A left click opens the
+  menu, which also has *Check now*.
+- **Nothing runs in the background.** A check happens only when you ask for one.
 - If a manual check finds no internet, you get a notification. It carries a
   *Turn on automatic retry* button, so the retry can be started right there.
 - While offline you can also switch on **Retry every X min** from the menu. The
@@ -64,7 +65,8 @@ Open *Settings…* from the menu:
 
 - **Portal address** and **Internet address**: both editable, either may be left
   empty. Defaults: `https://secure.etecsa.net:8443` and
-  `https://www.google.com/generate_204`.
+  `https://www.google.com/generate_204`. The arrow next to each field puts its
+  default back.
 - **Check every**: the interval used by the automatic retry. Pick 1, 5 or
   15 minutes, or *Custom* to type any number of minutes from 1 to 1440.
 - **Open at login**.
