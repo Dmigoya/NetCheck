@@ -10,5 +10,6 @@ let package = Package(
         // The menu bar app.
         .executableTarget(name: "NetCheck", dependencies: ["NetCheckCore"]),
         .testTarget(name: "NetCheckCoreTests", dependencies: ["NetCheckCore"]),
+        .testTarget(name: "NetCheckTests", dependencies: ["NetCheck", "NetCheckCore"]),
     ]
 )

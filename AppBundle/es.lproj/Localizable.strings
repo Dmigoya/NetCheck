@@ -57,4 +57,5 @@
 "Turn it on from the menu while you are offline. It turns itself off as soon as either address responds." = "Actívalo desde el menú mientras estás sin conexión. Se desactiva solo en cuanto responde cualquiera de las dos direcciones.";
 "General" = "General";
 "Open at login" = "Abrir al iniciar sesión";
+"Open the portal page when it is available" = "Abrir la página del portal cuando esté disponible";
 "Could not change the login item: %@" = "No se pudo cambiar el arranque automático: %@";

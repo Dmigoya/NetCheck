@@ -7,6 +7,8 @@ enum SettingsKey {
     static let retryMinutes = "retryMinutes"
     /// Whether the interval was typed in the custom field instead of picked from a preset.
     static let retryUsesCustom = "retryUsesCustom"
+    /// Whether the portal page is opened in the browser as soon as a check finds it.
+    static let opensPortalAutomatically = "opensPortalAutomatically"
 }
 
 /// Out-of-the-box values. Change them here to ship the tool for another network.
@@ -14,6 +16,7 @@ enum SettingsDefault {
     static let portalAddress = "https://secure.etecsa.net:8443"
     static let internetAddress = "https://www.google.com/generate_204"
     static let retryMinutes = 1
+    static let opensPortalAutomatically = true
 }
 
 /// Read access to the user's settings. The settings window writes them through `@AppStorage`.
@@ -26,6 +29,7 @@ struct AppSettings {
             SettingsKey.portalAddress: SettingsDefault.portalAddress,
             SettingsKey.internetAddress: SettingsDefault.internetAddress,
             SettingsKey.retryMinutes: SettingsDefault.retryMinutes,
+            SettingsKey.opensPortalAutomatically: SettingsDefault.opensPortalAutomatically,
         ])
     }
 
@@ -37,6 +41,8 @@ struct AppSettings {
     }
 
     var portalURL: URL? { configuration.portalURL }
+
+    var opensPortalAutomatically: Bool { defaults.bool(forKey: SettingsKey.opensPortalAutomatically) }
 
     var retryMinutes: Int { RetryInterval.clamped(defaults.integer(forKey: SettingsKey.retryMinutes)) }
 }

@@ -30,21 +30,43 @@ final class AppModel: ObservableObject {
 
     private let settings: AppSettings
     private let checker: ConnectivityChecker
-    private let notifier: Notifier
+    private let notifier: any Notifying
+    private let openURL: @MainActor (_ url: URL, _ activating: Bool) -> Void
+    private let retryDelay: () -> TimeInterval
     private var retryTask: Task<Void, Never>?
 
+    /// The optional parameters exist so tests can replace the outside world.
+    /// - Parameters:
+    ///   - notifier: defaults to the real Notification Center.
+    ///   - openURL: opens an address in the browser, bringing it to the front or not.
+    ///   - retryDelay: seconds between retry checks; defaults to the user's setting.
     init(
         settings: AppSettings = AppSettings(),
         checker: ConnectivityChecker = ConnectivityChecker(),
-        notifier: Notifier = .shared
+        notifier: (any Notifying)? = nil,
+        openURL: (@MainActor (_ url: URL, _ activating: Bool) -> Void)? = nil,
+        retryDelay: (() -> TimeInterval)? = nil
     ) {
+        let notifier = notifier ?? Notifier.shared
         self.settings = settings
         self.checker = checker
         self.notifier = notifier
-        // The "Turn on automatic retry" button of the offline notification.
-        notifier.onEnableRetry = { [weak self] in
+        self.openURL = openURL ?? AppModel.openInBrowser
+        self.retryDelay = retryDelay ?? { TimeInterval(settings.retryMinutes * 60) }
+
+        // Buttons on the notifications.
+        notifier.setHandler(for: .enableRetry) { [weak self] in
             self?.retryEnabled = true
         }
+        notifier.setHandler(for: .openPortal) { [weak self] in
+            self?.openPortal()
+        }
+    }
+
+    static func openInBrowser(_ url: URL, activating: Bool) {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = activating
+        NSWorkspace.shared.open(url, configuration: configuration)
     }
 
     // MARK: Presentation
@@ -83,12 +105,19 @@ final class AppModel: ObservableObject {
     // MARK: Actions
 
     func checkNow() {
-        Task { await performCheck(source: .manual) }
+        Task { await check() }
     }
 
-    func openPortal() {
+    /// Runs a check the user asked for and waits for its result.
+    func check() async {
+        await performCheck(source: .manual)
+    }
+
+    /// Opens the portal page in the browser.
+    /// - Parameter activating: whether the browser comes to the front.
+    func openPortal(activating: Bool = true) {
         guard let url = settings.portalURL else { return }
-        NSWorkspace.shared.open(url)
+        openURL(url, activating)
     }
 
     // MARK: Checking
@@ -107,13 +136,15 @@ final class AppModel: ObservableObject {
         isChecking = true
         let report = await checker.check(configuration)
         isChecking = false
+
+        let previousState = state
         state = report.state
         lastReport = report
         lastChecked = Date()
-        announce(report.state, source: source)
+        announce(report.state, previousState: previousState, source: source)
     }
 
-    private func announce(_ state: ConnectionState, source: Source) {
+    private func announce(_ state: ConnectionState, previousState: ConnectionState?, source: Source) {
         let wasRetrying = retryEnabled
         switch state {
         case .connected:
@@ -121,20 +152,32 @@ final class AppModel: ObservableObject {
             if wasRetrying {
                 notifier.post(
                     title: String(localized: "Connected to the internet"),
-                    body: String(localized: "Automatic retry has been turned off.")
+                    body: String(localized: "Automatic retry has been turned off."),
+                    offering: nil
                 )
             }
         case .portalAvailable:
             if wasRetrying {
                 notifier.post(
                     title: String(localized: "Portal available"),
-                    body: String(localized: "Sign in to the portal to get online. Automatic retry has been turned off.")
+                    body: String(localized: "Sign in to the portal to get online. Automatic retry has been turned off."),
+                    offering: .openPortal
                 )
             } else if source == .manual {
                 notifier.post(
                     title: String(localized: "Portal available"),
-                    body: String(localized: "Sign in to the portal to get online.")
+                    body: String(localized: "Sign in to the portal to get online."),
+                    offering: .openPortal
                 )
+            }
+            // The only thing left to do is sign in, so bring the portal page up.
+            // Only when the portal has just become available: checking again while
+            // still at the portal must not pile up browser tabs.
+            if settings.opensPortalAutomatically, previousState != .portalAvailable {
+                // A check the user asked for may take the screen. One that ran on
+                // its own opens the page behind whatever the user is doing, so
+                // keystrokes meant for another app never land in the sign-in form.
+                openPortal(activating: source == .manual)
             }
         case let .offline(vpnActive):
             // Retry attempts that still fail stay silent; only a manual check reports it.
@@ -145,7 +188,7 @@ final class AppModel: ObservableObject {
                         ? String(localized: "Neither address responded. The VPN is active and may be hiding the portal.")
                         : String(localized: "Neither address responded."),
                     // Nothing to offer when the retry is already running.
-                    offersRetry: !wasRetrying
+                    offering: wasRetrying ? nil : .enableRetry
                 )
             }
         }
@@ -164,7 +207,7 @@ final class AppModel: ObservableObject {
                 await performCheck(source: .retry)
             }
             while !Task.isCancelled, retryEnabled {
-                let interval = TimeInterval(settings.retryMinutes * 60)
+                let interval = retryDelay()
                 nextRetry = Date().addingTimeInterval(interval)
                 try? await Task.sleep(for: .seconds(interval))
                 if Task.isCancelled { break }

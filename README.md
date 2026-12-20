@@ -46,6 +46,11 @@ or later.
 - While offline you can also switch on **Retry every X min** from the menu. The
   app then checks on its own and, as soon as *either* address answers, notifies
   you which one it was and switches the retry off.
+- **When only the portal answers, its page opens in your browser** so you can
+  sign in right away. After a check you asked for, the browser comes to the
+  front; after an automatic retry it opens behind what you are doing, and the
+  notification has an *Open portal page* button. This can be turned off in
+  Settings.
 - The menu bar icon changes shape and color with the state (green Wi-Fi, orange
   Wi-Fi with an exclamation mark, red crossed-out Wi-Fi, red circular arrows
   while retrying).
@@ -69,6 +74,7 @@ Open *Settings…* from the menu:
   default back.
 - **Check every**: the interval used by the automatic retry. Pick 1, 5 or
   15 minutes, or *Custom* to type any number of minutes from 1 to 1440.
+- **Open the portal page when it is available**: on by default.
 - **Open at login**.
 
 The interface is available in English and Spanish and follows the system
@@ -123,7 +129,7 @@ prints the same details the menu shows and the resulting state, then exits
 - `Sources/NetCheckCore`: connectivity logic with no UI (probing, evaluation,
   VPN detection, retry interval rules). Covered by `Tests/NetCheckCoreTests`.
 - `Sources/NetCheck`: the menu bar app (menu, settings window, notifications,
-  login item).
+  login item). Its check and retry flow is covered by `Tests/NetCheckTests`.
 - `AppBundle`: `Info.plist`, the app icon and translations. English is the base
   language and Spanish is included; add another
   `<language>.lproj/Localizable.strings` to translate it further.

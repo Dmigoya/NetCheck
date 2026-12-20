@@ -7,6 +7,8 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.internetAddress) private var internetAddress = SettingsDefault.internetAddress
     @AppStorage(SettingsKey.retryMinutes) private var retryMinutes = SettingsDefault.retryMinutes
     @AppStorage(SettingsKey.retryUsesCustom) private var retryUsesCustom = false
+    @AppStorage(SettingsKey.opensPortalAutomatically)
+    private var opensPortalAutomatically = SettingsDefault.opensPortalAutomatically
     @State private var customMinutesText = ""
     @State private var opensAtLogin = LoginItem.isEnabled
     @State private var loginItemError: String?
@@ -120,6 +122,7 @@ struct SettingsView: View {
             }
 
             Section {
+                Toggle("Open the portal page when it is available", isOn: $opensPortalAutomatically)
                 Toggle("Open at login", isOn: loginItemBinding)
                 if let loginItemError {
                     Text("Could not change the login item: \(loginItemError)")
@@ -131,7 +134,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 480, height: 480)
+        .frame(width: 480, height: 520)
         .onAppear {
             if customMinutesText.isEmpty { customMinutesText = String(retryMinutes) }
         }
